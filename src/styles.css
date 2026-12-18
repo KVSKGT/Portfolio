@@ -2,8 +2,6 @@
 @source "../src";
 @import "tw-animate-css";
 
-@custom-variant light (&:is(.light *));
-
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -41,21 +39,6 @@
   --primary-foreground: oklch(0.16 0.005 260);
 }
 
-.light {
-  /* Light palette */
-  --background: oklch(0.98 0.005 260);
-  --foreground: oklch(0.16 0.005 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.16 0.005 260);
-  --muted: oklch(0.95 0.005 260);
-  --muted-foreground: oklch(0.45 0.01 260);
-  --accent: oklch(0.6 0.17 85);
-  --accent-foreground: oklch(0.98 0.005 260);
-  --border: oklch(0.9 0.008 260);
-  --primary: oklch(0.16 0.005 260);
-  --primary-foreground: oklch(0.98 0.005 260);
-}
-
 @layer base {
   * {
     border-color: var(--color-border);
@@ -70,4 +53,15 @@
     background: var(--accent);
     color: var(--accent-foreground);
   }
+}
+
+.bg-ambient-grid {
+  background-image:
+    radial-gradient(circle at 50% 0%, color-mix(in oklch, var(--accent) 5%, transparent), transparent 55%),
+    radial-gradient(color-mix(in oklch, var(--foreground) 7%, transparent) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    24px 24px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 100%);
 }

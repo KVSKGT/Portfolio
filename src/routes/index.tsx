@@ -1,21 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  ArrowUpRight,
-  Download,
-  Github,
-  Linkedin,
-  Mail,
-  MapPin,
-  Phone,
-  Moon,
-  Sun,
-} from "lucide-react";
+import { ArrowUpRight, Download, Github, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ScrollReveal } from "../components/ScrollReveal";
 import { MagneticCard } from "../components/MagneticCard";
 import { InteractiveAvatar } from "../components/InteractiveAvatar";
 import { CommandPalette } from "../components/CommandPalette";
+import { RotatingRole } from "../components/RotatingRole";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -56,6 +47,14 @@ const PROFILE = {
   },
 };
 
+const ROLES = [PROFILE.role, "Full Stack Developer"] as const;
+
+const NAV_ITEMS = [
+  { id: "work", label: "Work" },
+  { id: "research", label: "Research" },
+  { id: "skills", label: "Skills" },
+] as const;
+
 const PROJECTS = [
   {
     title: "Network Monitoring Dashboard",
@@ -66,12 +65,12 @@ const PROJECTS = [
     year: "2025",
   },
   {
-    title: "People's voice",
+    title: "College AI Bot",
     description:
-      "An AI-powered platform for civic issue reporting and management with tech dashboard and analytics.",
-    tags: ["TypeScript", "React", "MongoDB"],
-    href: "https://github.com/KVSKGT/Peoples-voice",
-    year: "2025",
+      "A RAG-enabled AI assistant for VNR VJIET using a local FAISS vector index and Gemini for grounded answers, streaming responses, and voice input.",
+    tags: ["RAG", "FastAPI", "FAISS", "Gemini"],
+    href: "https://github.com/KVSKGT/college-aibot",
+    year: "2026",
   },
   {
     title: "AI Interview MVP",
@@ -79,6 +78,22 @@ const PROJECTS = [
       "An AI-powered mock interview platform that provides real-time voice recognition and intelligent feedback on clarity and structure.",
     tags: ["Next.js", "AI", "LLM"],
     href: "https://github.com/KVSKGT/ai-interview-practice",
+    year: "2026",
+  },
+  {
+    title: "TaskFlow",
+    description:
+      "A full-stack task tracker with JWT authentication, filtering, search, pagination, and an analytics dashboard.",
+    tags: ["React", "Node.js", "MongoDB"],
+    href: "https://github.com/KVSKGT/TaskFlow",
+    year: "2026",
+  },
+  {
+    title: "OneAtlas",
+    description:
+      "AI model discovery, side-by-side comparison, and benchmarking platform covering 460+ foundation models across 60+ AI research labs.",
+    tags: ["Next.js", "TypeScript", "PostgreSQL", "Prisma"],
+    href: "https://github.com/KVSKGT/oneatlas",
     year: "2026",
   },
 ];
@@ -96,16 +111,23 @@ const RESEARCH = [
 ];
 
 const EXPERIENCE = [
-  { role: "Student Mentor for DSA", org: "Smart Interviews", period: "JAN 2026 — MAY 2026" },
+  {
+    role: "Student Mentor for DSA",
+    org: "Smart Interviews",
+    period: "DEC 2025 — MAY 2026",
+    href: "https://smartinterviews.in/certificate/99b07d64",
+  },
 ];
 
 const TECHNICAL_SKILLS = [
   "Full Stack Development",
   "System Design",
   "Machine Learning",
+  "Gen AI",
+  "LLMs",
+  "Cloud Tools",
   "Python",
   "DataBases",
-  "Deep Learning",
   "Git & GitHub",
 ];
 
@@ -127,39 +149,6 @@ const EDUCATION = [
   { degree: "Intermediate", school: "SRI GURU JUNIOR COLLEGE", period: "2021 — 2023" },
 ];
 // ============================================================
-
-function ThemeToggle() {
-  const [theme, setTheme] = useState("dark");
-
-  useEffect(() => {
-    // Check initial theme class
-    if (document.documentElement.classList.contains("light")) {
-      setTheme("light");
-    } else {
-      setTheme("dark");
-    }
-  }, []);
-
-  const toggleTheme = () => {
-    if (theme === "dark") {
-      document.documentElement.classList.add("light");
-      setTheme("light");
-    } else {
-      document.documentElement.classList.remove("light");
-      setTheme("dark");
-    }
-  };
-
-  return (
-    <button
-      onClick={toggleTheme}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:border-accent hover:text-accent"
-      aria-label="Toggle theme"
-    >
-      {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
-    </button>
-  );
-}
 
 function fallbackCopyTextToClipboard(text: string) {
   const textArea = document.createElement("textarea");
@@ -205,14 +194,15 @@ function CopyBadge({ children, textToCopy }: { children: React.ReactNode; textTo
 
 function Index() {
   return (
-    <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
+    <div className="relative min-h-screen bg-background text-foreground transition-colors duration-300">
+      <div aria-hidden="true" className="bg-ambient-grid pointer-events-none fixed inset-0 z-0" />
       <CommandPalette resumeUrl={PROFILE.resume} email={PROFILE.email} />
       {/* Top Navigation */}
       <div className="sticky top-0 z-50 w-full border-b border-border bg-background/80 px-6 py-4 backdrop-blur-md md:px-12 lg:px-16">
         <Nav />
       </div>
 
-      <div className="w-full px-6 py-12 md:px-12 lg:px-16 lg:py-0">
+      <div className="relative z-10 w-full px-6 py-12 md:px-12 lg:px-16 lg:py-0">
         <div className="lg:flex lg:justify-between lg:gap-16">
           {/* Left Sticky Column for Desktop */}
           <div className="lg:sticky lg:top-24 lg:flex lg:h-[calc(100vh-6rem)] lg:w-1/2 lg:flex-col lg:justify-between lg:py-12">
@@ -300,17 +290,32 @@ function Index() {
             <Section id="experience" label="Experience">
               <ul className="space-y-4">
                 {EXPERIENCE.map((e) => (
-                  <MagneticCard key={e.role} className="w-full">
-                    <li className="flex flex-col gap-1.5">
-                      <div className="flex items-baseline justify-between gap-4">
-                        <span className="font-medium text-foreground">{e.role}</span>
-                        <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                          {e.period}
-                        </span>
-                      </div>
-                      <span className="text-sm text-muted-foreground">{e.org}</span>
-                    </li>
-                  </MagneticCard>
+                  <li key={e.role}>
+                    <a
+                      href={e.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group block rounded-xl"
+                    >
+                      <MagneticCard className="w-full">
+                        <div className="flex flex-col gap-1.5">
+                          <div className="flex items-baseline justify-between gap-4">
+                            <span className="font-medium text-foreground">
+                              {e.role}
+                              <ArrowUpRight
+                                size={14}
+                                className="ml-1 inline -translate-y-px text-muted-foreground transition-transform group-hover:-translate-y-1 group-hover:translate-x-0.5 group-hover:text-accent"
+                              />
+                            </span>
+                            <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                              {e.period}
+                            </span>
+                          </div>
+                          <span className="text-sm text-muted-foreground">{e.org}</span>
+                        </div>
+                      </MagneticCard>
+                    </a>
+                  </li>
                 ))}
               </ul>
             </Section>
@@ -325,6 +330,44 @@ function Index() {
 }
 
 function Nav() {
+  const [activeSection, setActiveSection] = useState<(typeof NAV_ITEMS)[number]["id"]>("work");
+
+  useEffect(() => {
+    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
+      (el): el is HTMLElement => el !== null,
+    );
+
+    if (sections.length === 0) return;
+
+    const handleScroll = () => {
+      const scrollBottom = window.scrollY + window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+      if (docHeight - scrollBottom < 60) {
+        setActiveSection(NAV_ITEMS[NAV_ITEMS.length - 1].id);
+        return;
+      }
+
+      const threshold = window.innerHeight * 0.35;
+      let current: (typeof NAV_ITEMS)[number]["id"] = NAV_ITEMS[0].id;
+      for (const section of sections) {
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= threshold) {
+          current = section.id as (typeof NAV_ITEMS)[number]["id"];
+        }
+      }
+      setActiveSection(current);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
+  }, []);
+
   return (
     <nav className="relative flex w-full items-center justify-between text-sm">
       <div className="flex shrink-0">
@@ -333,15 +376,27 @@ function Nav() {
 
       {/* Center items on large screens */}
       <div className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-14 text-muted-foreground md:flex text-base">
-        <a href="#work" className="transition-colors hover:text-foreground px-2 py-1">
-          Work
-        </a>
-        <a href="#research" className="transition-colors hover:text-foreground px-2 py-1">
-          Research
-        </a>
-        <a href="#skills" className="transition-colors hover:text-foreground px-2 py-1">
-          Skills
-        </a>
+        {NAV_ITEMS.map((item) => {
+          const isActive = activeSection === item.id;
+          return (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              aria-current={isActive ? "location" : undefined}
+              className={`relative px-2 py-1 transition-colors ${
+                isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {item.label}
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-x-2 -bottom-0.5 h-0.5 rounded-full bg-accent transition-all duration-300 ${
+                  isActive ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
+                }`}
+              />
+            </a>
+          );
+        })}
         <a
           href={PROFILE.resume}
           download
@@ -353,15 +408,15 @@ function Nav() {
       </div>
 
       {/* Right side items */}
-      <div className="flex items-center gap-4 text-muted-foreground">
+      <div className="flex items-center gap-4 text-muted-foreground md:hidden">
         <a
           href={PROFILE.resume}
           download
-          className="inline-flex items-center justify-center rounded-md border border-border bg-card p-1.5 text-foreground transition-colors hover:border-accent hover:text-accent md:hidden"
+          className="inline-flex items-center justify-center rounded-md border border-border bg-card p-1.5 text-foreground transition-colors hover:border-accent hover:text-accent"
+          aria-label="Download resume"
         >
           <Download size={16} />
         </a>
-        <ThemeToggle />
       </div>
     </nav>
   );
@@ -384,9 +439,10 @@ function Hero() {
           <h1 className="font-sans text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
             {PROFILE.name}
             <br />
-            <span className="text-3xl font-bold text-muted-foreground sm:text-4xl">
-              {PROFILE.role}
-            </span>
+            <RotatingRole
+              roles={ROLES}
+              className="text-3xl font-bold text-muted-foreground sm:text-4xl"
+            />
           </h1>
         </div>
       </div>

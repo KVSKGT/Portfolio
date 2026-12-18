@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Command } from "cmdk";
-import { Search, Moon, Sun, Download, Mail, Code, User, Briefcase } from "lucide-react";
+import { Search, Download, Mail, Code, User, Briefcase } from "lucide-react";
 
 export function CommandPalette({ resumeUrl, email }: { resumeUrl: string; email: string }) {
   const [open, setOpen] = useState(false);
@@ -16,15 +16,6 @@ export function CommandPalette({ resumeUrl, email }: { resumeUrl: string; email:
     document.addEventListener("keydown", down);
     return () => document.removeEventListener("keydown", down);
   }, []);
-
-  const toggleTheme = () => {
-    if (document.documentElement.classList.contains("light")) {
-      document.documentElement.classList.remove("light");
-    } else {
-      document.documentElement.classList.add("light");
-    }
-    setOpen(false);
-  };
 
   const jumpTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -93,14 +84,6 @@ export function CommandPalette({ resumeUrl, email }: { resumeUrl: string; email:
               heading="Actions"
               className="px-2 py-1.5 text-xs font-medium text-muted-foreground mt-2"
             >
-              <Command.Item
-                onSelect={toggleTheme}
-                className="flex cursor-pointer items-center rounded-sm px-2 py-2 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground mt-1"
-              >
-                <Moon className="mr-2 h-4 w-4 hidden dark:block" />
-                <Sun className="mr-2 h-4 w-4 dark:hidden" />
-                Toggle Theme
-              </Command.Item>
               <Command.Item
                 onSelect={() => {
                   window.open(resumeUrl, "_blank");

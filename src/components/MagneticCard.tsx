@@ -1,4 +1,4 @@
-import React, { useRef, useState, MouseEvent } from "react";
+import React, { useRef, useState, type MouseEvent } from "react";
 
 interface MagneticCardProps {
   children: React.ReactNode;
@@ -7,38 +7,46 @@ interface MagneticCardProps {
 
 export function MagneticCard({ children, className = "" }: MagneticCardProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [opacity, setOpacity] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (!ref.current) return;
+    const el = ref.current;
+    if (!el) return;
 
-    const rect = ref.current.getBoundingClientRect();
-    setPosition({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--spot-x", `${e.clientX - rect.left}px`);
+    el.style.setProperty("--spot-y", `${e.clientY - rect.top}px`);
   };
-
-  const handleMouseEnter = () => setOpacity(1);
-  const handleMouseLeave = () => setOpacity(0);
 
   return (
     <div
       ref={ref}
       onMouseMove={handleMouseMove}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      className={`relative overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-accent/50 group ${className}`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className={`relative overflow-hidden rounded-xl border border-border bg-card transition-colors duration-300 hover:border-accent/50 ${className}`}
     >
       <div
-        className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        aria-hidden="true"
+        className={`pointer-events-none absolute -inset-px rounded-xl transition-opacity duration-300 ${
+          isHovered ? "opacity-100" : "opacity-0"
+        }`}
         style={{
-          opacity,
-          background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, rgba(255,255,255,0.06), transparent 40%)`,
+          background:
+            "radial-gradient(420px circle at var(--spot-x, 50%) var(--spot-y, 50%), color-mix(in oklch, var(--accent) 11%, transparent), transparent 60%)",
         }}
       />
-      <div className="relative z-10 p-5 h-full">{children}</div>
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 rounded-xl transition-opacity duration-300 ${
+          isHovered ? "opacity-100" : "opacity-0"
+        }`}
+        style={{
+          background:
+            "radial-gradient(240px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(255,255,255,0.05), transparent 65%)",
+        }}
+      />
+      <div className="relative z-10 h-full p-5">{children}</div>
     </div>
   );
 }
